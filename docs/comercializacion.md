@@ -251,6 +251,8 @@ No compitas por precio con MaxCut, CutList Plus o CutList Optimizer: compite por
 
 > Las plantillas de aviso de privacidad y términos ya están en la app (`src/components/Legal/`). Antes de publicar, edita `legalInfo.ts` con el responsable y el correo reales, y haz que un abogado revise los textos.
 
+Los pasos operativos para comprar el dominio, crear el proyecto en Cloudflare Pages, configurar Gumroad y probar el cobro están en [lanzamiento.md](lanzamiento.md).
+
 ---
 
 ## 8. Checklist de lanzamiento

@@ -19,6 +19,7 @@ Optimizador de cortes para tableros de madera, vidrio u otros materiales planos.
 - **Visualización**: el resultado se muestra en un canvas con cada tablero y sus cortes etiquetados; los cantos se resaltan en color ámbar y cada pieza lleva su número de paso.
 - **Secuencia de cortes**: lista de cortes por panel, lista para el taller, con medida y largo de cada corte.
 - **Exportación**: reporte PDF, layout en PNG y SVG vectorial, y proyecto en JSON.
+- **Planes Free/Pro**: la herramienta es gratis; Pro ($299 MXN, pago único) quita la marca de agua del PDF, permite proyectos ilimitados y CSV.
 - **Estadísticas**: panel de resumen con área usada, área útil, eficiencia, desperdicio, canto total y costo estimado.
 
 ## Algoritmos
@@ -214,7 +215,8 @@ public/
 scripts/
 └── generate-seo.mjs        # Genera robots.txt y sitemap.xml en el build
 docs/
-└── comercializacion.md     # Plan de publicación, hosting y monetización
+├── comercializacion.md     # Plan de publicación, hosting y monetización
+└── lanzamiento.md          # Pasos para dominio propio, Gumroad y pruebas
 ```
 
 ## Roadmap
@@ -364,7 +366,7 @@ Para crear el producto:
 
 > Cloudflare Web Analytics mide visitas, no eventos personalizados. Los eventos de `src/utils/analytics.ts` se envían si además conectas Plausible o Umami.
 
-El detalle completo de hosting, cobros, legal y lanzamiento está en [docs/comercializacion.md](docs/comercializacion.md).
+El detalle completo de hosting, cobros, legal y lanzamiento está en [docs/comercializacion.md](docs/comercializacion.md). Los pasos concretos para publicar el dominio y configurar Gumroad están en [docs/lanzamiento.md](docs/lanzamiento.md).
 
 ## Uso
 
