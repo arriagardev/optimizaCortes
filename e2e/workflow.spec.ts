@@ -25,3 +25,22 @@ test('full user workflow: add board, add piece, optimize and view summary', asyn
   await expect(page.locator('.summary-panel')).toBeVisible()
   await expect(page.locator('.stat-value', { hasText: '%' })).toBeVisible()
 })
+
+test('welcome screen, CTA and legal dialogs', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page.locator('h1', { hasText: 'Optimiza el corte de tus tableros' })).toBeVisible()
+
+  await page.click('button:has-text("Empezar gratis")')
+  await expect(page.locator('.sidebar.open')).toBeVisible()
+
+  await page.click('button:has-text("Privacidad")')
+  await expect(page.locator('dialog[open] h2')).toHaveText('Aviso de privacidad')
+  await expect(page.locator('dialog[open]')).toContainText('localStorage')
+
+  await page.keyboard.press('Escape')
+  await page.click('button:has-text("Términos")')
+  await expect(page.locator('dialog[open] h2')).toHaveText('Términos y condiciones')
+  await expect(page.locator('dialog[open]')).toContainText('estimaciones')
+})
+

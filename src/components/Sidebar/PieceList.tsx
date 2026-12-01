@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Piece } from '../../types'
 import { getPieceColor } from '../../utils/pieceColor'
 import { hasEdges, pieceEdgeLength } from '../../utils/edges'
@@ -24,12 +24,6 @@ function DimensionEditor({ piece, unit, onUpdate }: DimensionEditorProps) {
   const [width, setWidth] = useState(String(piece.width))
   const [height, setHeight] = useState(String(piece.height))
   const [label, setLabel] = useState(piece.label)
-
-  useEffect(() => {
-    setWidth(String(piece.width))
-    setHeight(String(piece.height))
-    setLabel(piece.label)
-  }, [piece.width, piece.height, piece.label])
 
   function commit() {
     const w = Number(width)
@@ -211,7 +205,12 @@ export function PieceList({ pieces, unit, onRemove, onUpdate, onReorder }: Props
 
             {isExpanded && (
               <div className="item-detail" onMouseDown={() => setDragReady(null)}>
-                <DimensionEditor piece={piece} unit={unit} onUpdate={onUpdate} />
+                <DimensionEditor
+                  key={`${piece.id}-${piece.width}-${piece.height}-${piece.label}`}
+                  piece={piece}
+                  unit={unit}
+                  onUpdate={onUpdate}
+                />
                 <div className="item-detail__edges">
                   <EdgeSelector
                     compact

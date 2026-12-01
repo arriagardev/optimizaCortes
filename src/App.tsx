@@ -3,6 +3,7 @@ import { useCutStore } from './store/cutStore'
 import { Sidebar } from './components/Sidebar/Sidebar'
 import { CutCanvas } from './components/Canvas/CutCanvas'
 import { SummaryPanel } from './components/Canvas/SummaryPanel'
+import { AppFooter } from './components/Legal/AppFooter'
 import { exportProject, importProject } from './utils/projectFile'
 import { exportPiecesCsv, importPiecesCsv } from './utils/csvFile'
 import './App.css'
@@ -101,7 +102,8 @@ export default function App() {
             onAddBoards={store.addBoards}
           />
         )}
-        <CutCanvas results={store.solution?.results ?? []} unit={store.settings.unit} />
+        <CutCanvas results={store.solution?.results ?? []} unit={store.settings.unit} onStart={() => setSidebarOpen(true)} />
+        <AppFooter />
       </main>
     </div>
   )

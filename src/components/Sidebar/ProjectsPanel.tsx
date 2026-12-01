@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ProjectEntry } from '../../store/cutStore'
+import { track } from '../../utils/analytics'
 
 interface Props {
   projects: ProjectEntry[]
@@ -17,6 +18,7 @@ export function ProjectsPanel({ projects, onSave, onOpen, onDelete }: Props) {
     const fallback = `Proyecto ${projects.length + 1}`
     const projectName = name.trim() || fallback
     onSave(projectName)
+    track('save_project', { name: projectName })
     setSaved(projectName)
     setName('')
   }
@@ -62,13 +64,23 @@ export function ProjectsPanel({ projects, onSave, onOpen, onDelete }: Props) {
                   </span>
                 </div>
                 <div className="project-item__actions">
-                  <button type="button" className="btn-mini" onClick={() => onOpen(project.id)}>
+                  <button
+                    type="button"
+                    className="btn-mini"
+                    onClick={() => {
+                      track('open_project')
+                      onOpen(project.id)
+                    }}
+                  >
                     Abrir
                   </button>
                   <button
                     type="button"
                     className="btn-mini btn-mini--danger"
-                    onClick={() => onDelete(project.id)}
+                    onClick={() => {
+                      track('delete_project')
+                      onDelete(project.id)
+                    }}
                     title="Eliminar proyecto guardado"
                   >
                     Eliminar

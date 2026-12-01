@@ -11,6 +11,7 @@ import { guillotineCut } from '../../algorithms/guillotine'
 import { maxrectsCut } from '../../algorithms/maxrects'
 import { cutOptionsFromSettings } from '../../algorithms/options'
 import { activeBoards, activePieces } from '../../utils/active'
+import { track } from '../../utils/analytics'
 
 interface Props {
   boards: Board[]
@@ -73,6 +74,13 @@ export function Sidebar({
     }
 
     onSolutionReady(solution)
+    track('optimize', {
+      algorithm: solution.algorithmUsed,
+      boards: usableBoards.length,
+      pieces: usablePieces.length,
+      efficiency: Number((solution.totalEfficiency * 100).toFixed(1)),
+      unplaced: solution.unplacedPieces.length,
+    })
     onClose()
   }
 

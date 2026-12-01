@@ -7,9 +7,10 @@ import { CutSequence } from './CutSequence'
 interface Props {
   results: CutResult[]
   unit: Unit
+  onStart?: () => void
 }
 
-export function CutCanvas({ results, unit }: Props) {
+export function CutCanvas({ results, unit, onStart }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
   const [selectedBoard, setSelectedBoard] = useState(0)
@@ -53,18 +54,55 @@ export function CutCanvas({ results, unit }: Props) {
 
   if (results.length === 0) {
     return (
-      <div className="canvas-empty">
-        <p>Agrega tableros y piezas, luego presiona <strong>Optimizar cortes</strong>.</p>
-      </div>
+      <section className="welcome" aria-labelledby="welcome-title">
+        <span className="welcome__badge">Gratis · sin registro</span>
+        <h1 id="welcome-title">Optimiza el corte de tus tableros</h1>
+        <p className="welcome__lead">
+          Calcula cuántos tableros necesitas, reduce el desperdicio y lleva al taller una lista de cortes
+          clara, con costos y reporte listo para imprimir.
+        </p>
+
+        <div className="welcome__steps">
+          <div className="welcome__step">
+            <strong>1</strong>
+            <span>Agrega tus tableros</span>
+          </div>
+          <div className="welcome__step">
+            <strong>2</strong>
+            <span>Define las piezas</span>
+          </div>
+          <div className="welcome__step">
+            <strong>3</strong>
+            <span>Optimiza y exporta</span>
+          </div>
+        </div>
+
+        {onStart && (
+          <button type="button" className="welcome__cta" onClick={onStart}>
+            Empezar gratis
+          </button>
+        )}
+
+        <ul className="welcome__features">
+          <li>Veta y refile</li>
+          <li>Secuencia de cortes</li>
+          <li>Costos y desperdicio</li>
+          <li>PDF, PNG y SVG</li>
+        </ul>
+      </section>
     )
   }
 
   return (
     <div className="canvas-wrapper">
       <div className="canvas-toolbar">
-        <button disabled={currentBoard === 0} onClick={() => setSelectedBoard(c => c - 1)}>‹</button>
+        <button disabled={currentBoard === 0} onClick={() => setSelectedBoard(c => c - 1)}>
+          ‹
+        </button>
         <span>Tablero {currentBoard + 1} / {results.length}</span>
-        <button disabled={currentBoard === results.length - 1} onClick={() => setSelectedBoard(c => c + 1)}>›</button>
+        <button disabled={currentBoard === results.length - 1} onClick={() => setSelectedBoard(c => c + 1)}>
+          ›
+        </button>
       </div>
       <div className="canvas-body">
         <div className="canvas-inner" ref={innerRef}>

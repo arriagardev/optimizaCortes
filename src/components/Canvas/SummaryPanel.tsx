@@ -5,6 +5,7 @@ import { unplacedSummary } from '../../utils/edges'
 import { activePieces } from '../../utils/active'
 import { findFreeAreas } from '../../utils/freeRects'
 import { exportLayoutPng, exportLayoutSvg } from '../../utils/exportLayout'
+import { track } from '../../utils/analytics'
 import {
   areaToM2,
   formatArea,
@@ -70,11 +71,23 @@ export function SummaryPanel({ solution, boards, pieces, settings, onAddBoards }
   const offcutUnits = offcuts.reduce((sum, board) => sum + board.quantity, 0)
 
   function handleExportPdf() {
+    track('export_pdf', { boards: solution.results.length })
     generatePdf(boards, pieces, solution, settings)
+  }
+
+  function handleExportPng() {
+    track('export_png', { boards: solution.results.length })
+    exportLayoutPng(solution.results, unit)
+  }
+
+  function handleExportSvg() {
+    track('export_svg', { boards: solution.results.length })
+    exportLayoutSvg(solution.results, unit)
   }
 
   function handleSaveOffcuts() {
     if (offcuts.length === 0) return
+    track('save_offcuts', { count: offcutUnits })
     onAddBoards(offcuts)
     setOffcutsSaved(true)
   }
@@ -92,10 +105,10 @@ export function SummaryPanel({ solution, boards, pieces, settings, onAddBoards }
           <button className="btn-pdf" onClick={handleExportPdf}>
             Exportar PDF
           </button>
-          <button className="btn-pdf" onClick={() => exportLayoutPng(solution.results, unit)}>
+          <button className="btn-pdf" onClick={handleExportPng}>
             PNG
           </button>
-          <button className="btn-pdf" onClick={() => exportLayoutSvg(solution.results, unit)}>
+          <button className="btn-pdf" onClick={handleExportSvg}>
             SVG
           </button>
         </div>

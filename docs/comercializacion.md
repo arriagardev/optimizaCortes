@@ -9,12 +9,29 @@ Plan de trabajo para publicar el sitio con dominio propio y convertirlo en un pr
 | Aspecto | Estado |
 | --- | --- |
 | Tipo de app | 100 % frontend (React + Vite), sin backend ni base de datos |
-| Datos | `localStorage` del navegador (un solo proyecto por dispositivo) |
-| Exportación | PDF con jsPDF, JSON del proyecto |
-| Deploy | GitHub Pages automático desde `main` |
-| URL | `https://<usuario>.github.io/optimizaCortes/` |
-| Base de Vite | `base: '/optimizaCortes/'` |
+| Datos | `localStorage` del navegador, con biblioteca de proyectos guardados |
+| Exportación | PDF con jsPDF, JSON, CSV y layout PNG/SVG |
+| Deploy | GitHub Pages automático desde `main`; preparado para Cloudflare Pages |
+| URL | `https://<usuario>.github.io/optimizaCortes/` (demo) |
+| Base de Vite | Configurable con `VITE_BASE`: `/optimizaCortes/` en Pages, `/` en dominio propio |
+| SEO | Metadatos, Open Graph, JSON-LD, `robots.txt` y `sitemap.xml` generados en el build |
+| Legal | Aviso de privacidad y términos en la app (plantillas editables) |
+| Analítica | Eventos listos en el código; falta conectar el proveedor |
 | Costo actual | $0 |
+
+### Lo que ya está listo en el repositorio
+
+- **Fase 1 técnica**: base configurable, metadatos SEO, imagen social, `robots.txt`, `sitemap.xml`, pantalla de bienvenida con propuesta de valor y páginas legales.
+- **Eventos de conversión**: optimizar, exportar PDF/PNG/SVG, guardar/abrir/eliminar proyecto y agregar retazos. Se envían a Plausible o Umami cuando se pega su script en `index.html`; sin script no hacen nada.
+- **Datos legales centralizados** en `src/components/Legal/legalInfo.ts` para cambiar responsable y correo en un solo lugar.
+
+### Lo que falta y depende de tus cuentas o decisiones
+
+- Comprar el dominio y crear el proyecto en Cloudflare Pages.
+- Definir el modelo de cobro y los precios.
+- Conectar la analítica (token de Cloudflare Web Analytics, Plausible o Umami).
+- Revisar los textos legales con un abogado y poner el responsable/correo reales.
+- Conectar la pasarela de pago y aplicar los límites del plan Free.
 
 Consecuencias importantes:
 
@@ -218,22 +235,24 @@ Anual con 2 meses gratis suele mejorar la caja y reduce cancelaciones. Ajusta co
 - **Impuestos:** IVA en ventas digitales; revisa el régimen (RESICO puede ser suficiente al inicio) con un contador.
 - **Datos de usuarios:** minimiza lo que guardas; si usas Supabase, define retención y borrado de cuenta.
 
+> Las plantillas de aviso de privacidad y términos ya están en la app (`src/components/Legal/`). Antes de publicar, edita `legalInfo.ts` con el responsable y el correo reales, y haz que un abogado revise los textos.
+
 ---
 
 ## 8. Checklist de lanzamiento
 
 - [ ] Dominio comprado y apuntando al hosting
-- [ ] `base: '/'` y build verificado
-- [ ] Landing con propuesta de valor, capturas y demo
+- [x] Base configurable (`VITE_BASE`) y build verificado
+- [ ] Landing con propuesta de valor, capturas y demo — pantalla de bienvenida lista; falta landing pública
 - [ ] Página de precios y preguntas frecuentes
-- [ ] Analítica y eventos de conversión
-- [ ] Aviso de privacidad y términos
+- [ ] Analítica y eventos de conversión — eventos implementados; falta conectar proveedor
+- [x] Aviso de privacidad y términos (plantillas; revisar con abogado)
 - [ ] Flujo de pago probado con compra real
 - [ ] Correo de soporte y de bienvenida
 - [ ] Lighthouse ≥ 90 en rendimiento y accesibilidad
 - [ ] Prueba en móvil, tablet y escritorio
-- [ ] Backup del proyecto (JSON) y del repositorio
-- [ ] Plan de contenido para las primeras 4 semanas
+- [x] Backup del proyecto (JSON) y del repositorio
+- [x] Plan de contenido para las primeras 4 semanas (sección 4)
 
 ---
 

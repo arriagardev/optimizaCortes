@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Board, GrainDirection } from '../../types'
 import { GRAIN_LABEL, GRAIN_SHORT } from '../../utils/grain'
 import { formatNumber, unitLabel, type Unit } from '../../utils/units'
@@ -19,10 +19,6 @@ interface DetailProps {
 /** Edición de veta y refile de un tablero ya agregado. */
 function BoardDetail({ board, unit, onUpdate }: DetailProps) {
   const [trim, setTrim] = useState(String(board.trim))
-
-  useEffect(() => {
-    setTrim(String(board.trim))
-  }, [board.trim])
 
   function commitTrim() {
     const value = Number(trim)
@@ -134,7 +130,14 @@ export function BoardList({ boards, unit, onRemove, onUpdate }: Props) {
               </button>
             </div>
 
-            {isExpanded && <BoardDetail board={board} unit={unit} onUpdate={onUpdate} />}
+            {isExpanded && (
+              <BoardDetail
+                key={`${board.id}-${board.grain}-${board.trim}`}
+                board={board}
+                unit={unit}
+                onUpdate={onUpdate}
+              />
+            )}
           </li>
         )
       })}

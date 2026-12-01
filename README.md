@@ -162,9 +162,14 @@ src/
 ├── components/
 │   ├── EdgeSelector.tsx    # Selector visual de cantos
 │   ├── Canvas/
-│   │   ├── CutCanvas.tsx   # Renderizado del layout en HTML5 Canvas
+│   │   ├── CutCanvas.tsx   # Renderizado del layout y pantalla de bienvenida
 │   │   ├── CutSequence.tsx # Lista de cortes para el taller
 │   │   └── SummaryPanel.tsx # Estadísticas, exportación, costos y retazos
+│   ├── Legal/
+│   │   ├── AppFooter.tsx   # Pie con privacidad, términos y contacto
+│   │   ├── LegalContent.tsx # Textos de privacidad y términos
+│   │   ├── LegalDialog.tsx # Diálogo modal nativo
+│   │   └── legalInfo.ts    # Responsable, correo y fecha (editar antes de lanzar)
 │   └── Sidebar/
 │       ├── BoardForm.tsx   # Formulario para agregar tableros (veta, refile)
 │       ├── BoardList.tsx   # Lista de tableros con edición de veta y refile
@@ -177,6 +182,7 @@ src/
 │   └── cutStore.ts         # Estado global, proyectos guardados y migraciones
 ├── utils/
 │   ├── active.ts           # Normalización y filtro de tableros/piezas habilitados
+│   ├── analytics.ts        # Eventos para Plausible/Umami (no-op sin script)
 │   ├── cutSequence.ts      # Numeración de paneles y etiquetas de corte
 │   ├── drawLayout.ts       # Dibujo compartido entre canvas y exportadores
 │   ├── edges.ts            # Lógica de canteado (giro, longitudes, resúmenes)
@@ -190,6 +196,13 @@ src/
 │   └── units.ts            # Conversión de unidades, m², metros y dinero
 └── types/
     └── index.ts            # Board, Piece, PieceEdges, PlacedPiece, CutResult, CutSolution, AppSettings
+public/
+├── favicon.svg
+├── apple-touch-icon.png
+├── icons.svg
+└── og-image.png            # Imagen para Open Graph / redes sociales
+scripts/
+└── generate-seo.mjs        # Genera robots.txt y sitemap.xml en el build
 docs/
 └── comercializacion.md     # Plan de publicación, hosting y monetización
 ```
@@ -284,9 +297,41 @@ Objetivo: evolucionar de una herramienta personal a un producto que se pueda pub
 
 ## Publicación
 
-El sitio se publica automáticamente en **GitHub Pages** al hacer push a `main` (ver `.github/workflows/deploy.yml`). La URL es `https://<usuario>.github.io/optimizaCortes/`, por eso `vite.config.ts` usa `base: '/optimizaCortes/'`.
+### GitHub Pages (demo)
 
-Para un dominio propio o para cobrar suscripciones conviene migrar a un hosting pensado para productos (Cloudflare Pages, Vercel o Netlify) y cambiar `base` a `'/'`. Comparativa y pasos: [docs/comercializacion.md](docs/comercializacion.md).
+El sitio se publica automáticamente en **GitHub Pages** al hacer push a `main` (ver `.github/workflows/deploy.yml`). El workflow define:
+
+- `VITE_BASE=/optimizaCortes/` — la app vive en una subruta.
+- `VITE_SITE_URL=https://arriagardev.github.io/optimizaCortes` — canonical, Open Graph y sitemap.
+
+La URL es `https://arriagardev.github.io/optimizaCortes/`. GitHub Pages sirve para demo y portafolio, pero **no debe usarse como hosting de un SaaS comercial**.
+
+### Dominio propio con Cloudflare Pages
+
+1. Crea un proyecto en Cloudflare Pages conectado a este repositorio.
+2. Build command: `npm run build` · Output directory: `dist` · Node 20 o superior.
+3. Define la variable `VITE_SITE_URL=https://tudominio.com` (sin `VITE_BASE`: la base queda en `/`).
+4. Agrega el dominio personalizado y apunta el DNS a Pages. El SSL se emite solo.
+5. Cuando el dominio esté verificado, desactiva el workflow de GitHub Pages o consérvalo como demo.
+
+Variables de entorno del build:
+
+| Variable | Uso | Ejemplo |
+| --- | --- | --- |
+| `VITE_BASE` | Subruta donde se sirve la app. Solo para GitHub Pages. | `/optimizaCortes/` |
+| `VITE_SITE_URL` | URL absoluta para canonical, Open Graph, `robots.txt` y `sitemap.xml`. | `https://optimizacortes.com` |
+
+`scripts/generate-seo.mjs` se ejecuta en `postbuild` y escribe `robots.txt` y `sitemap.xml` en `dist`. Sin `VITE_SITE_URL` publica `robots.txt` sin sitemap.
+
+### Antes de lanzar
+
+- Comprar dominio y configurarlo en Cloudflare Pages.
+- Reemplazar el responsable y el correo en `src/components/Legal/legalInfo.ts`.
+- Activar analítica (Cloudflare Web Analytics, Plausible o Umami) pegando el script en `index.html`; los eventos ya se emiten desde `src/utils/analytics.ts`.
+- Definir precios y conectar la pasarela de pago.
+- Medir Lighthouse en móvil y escritorio.
+
+El detalle completo de hosting, cobros, legal y lanzamiento está en [docs/comercializacion.md](docs/comercializacion.md).
 
 ## Uso
 
@@ -299,6 +344,9 @@ npm run dev
 
 # Ejecutar tests
 npm test
+
+# Tests E2E (requiere npx playwright install chromium)
+npm run test:e2e
 
 # Build de producción
 npm run build

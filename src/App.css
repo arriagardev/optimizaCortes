@@ -111,19 +111,20 @@ body {
 .btn-optimize:disabled { background: #9db3e0; cursor: not-allowed; }
 
 .footer-project {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
   margin-top: 8px;
 }
 
 .btn-project {
-  flex: 1;
   padding: 7px 4px;
   background: #f8f9fb;
   color: #444;
   border: 1px solid #dde1e7;
   border-radius: 5px;
   font-size: 0.76rem;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -1129,3 +1130,236 @@ body {
 }
 
 .tab-nav button { font-size: 0.76rem; }
+
+/* ── Bienvenida (estado vacío) ── */
+.welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 24px;
+  background: #fff;
+  border: 1px solid #dde1e7;
+  border-radius: 8px;
+  overflow: auto;
+  text-align: center;
+}
+
+.welcome__badge {
+  padding: 3px 12px;
+  background: #eef3fd;
+  border: 1px solid #d6e2fb;
+  border-radius: 999px;
+  color: #1a56db;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.welcome h1 {
+  max-width: 640px;
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  line-height: 1.15;
+  letter-spacing: -0.6px;
+  color: #10233f;
+}
+
+.welcome__lead {
+  max-width: 620px;
+  color: #5b6472;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.welcome__steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.welcome__step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px 7px 7px;
+  background: #f6f8ff;
+  border: 1px solid #dbe6ff;
+  border-radius: 999px;
+  color: #334155;
+  font-size: 0.8rem;
+}
+
+.welcome__step strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1a56db;
+  color: #fff;
+  font-size: 0.68rem;
+}
+
+.welcome__cta {
+  margin-top: 6px;
+  padding: 10px 24px;
+  background: #1a56db;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.welcome__cta:hover { background: #1648c0; }
+
+.welcome__features {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  list-style: none;
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 0.74rem;
+}
+.welcome__features li::before {
+  content: '✓';
+  margin-right: 4px;
+  color: #15803d;
+  font-weight: 700;
+}
+
+/* ── Pie de página ── */
+.app-footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 0 4px;
+  color: #98a1af;
+  font-size: 0.7rem;
+}
+
+.app-footer__links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.app-footer button {
+  padding: 0;
+  background: none;
+  border: none;
+  color: #6b7280;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.app-footer a {
+  color: #6b7280;
+  text-decoration: none;
+}
+
+.app-footer button:hover,
+.app-footer a:hover { color: #1a56db; }
+
+/* ── Diálogo legal ── */
+.legal-dialog {
+  width: min(720px, 92vw);
+  max-height: min(84vh, 780px);
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+}
+
+.legal-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.legal-dialog__header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #fff;
+  border-bottom: 1px solid #e4e7ec;
+}
+
+.legal-dialog__header h2 {
+  font-size: 1rem;
+  color: #10233f;
+}
+
+.legal-dialog__close {
+  padding: 2px 6px;
+  background: none;
+  border: none;
+  color: #6b7280;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.legal-dialog__close:hover { color: #1a56db; }
+
+.legal-dialog__body {
+  max-height: calc(min(84vh, 780px) - 54px);
+  padding: 14px 20px 24px;
+  overflow: auto;
+}
+
+.legal-text h3 {
+  margin: 16px 0 6px;
+  color: #1f2937;
+  font-size: 0.85rem;
+}
+.legal-text h3:first-of-type { margin-top: 8px; }
+
+.legal-text p,
+.legal-text li {
+  color: #4b5563;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.legal-text ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 20px;
+}
+
+.legal-text a { color: #1a56db; }
+
+.legal-text__updated {
+  margin-bottom: 4px;
+  color: #9aa1ad !important;
+  font-size: 0.72rem !important;
+}
+
+.legal-text code {
+  padding: 0 3px;
+  background: #f1f3f7;
+  border-radius: 3px;
+  font-size: 0.74rem;
+}
+
+@media (max-width: 640px) {
+  .welcome { padding: 22px 14px; }
+  .welcome__lead { font-size: 0.86rem; }
+  .app-footer { justify-content: center; }
+}
