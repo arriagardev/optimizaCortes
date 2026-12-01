@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ProjectEntry } from '../../store/cutStore'
+import { PLAN } from '../../config/plan'
 import { track } from '../../utils/analytics'
 
 interface Props {
@@ -7,14 +8,21 @@ interface Props {
   onSave: (name: string) => string
   onOpen: (id: string) => void
   onDelete: (id: string) => void
+  isPro: boolean
+  onUpgrade: () => void
 }
 
-export function ProjectsPanel({ projects, onSave, onOpen, onDelete }: Props) {
+export function ProjectsPanel({ projects, onSave, onOpen, onDelete, isPro, onUpgrade }: Props) {
   const [name, setName] = useState('')
   const [saved, setSaved] = useState('')
 
   function handleSave(e: React.FormEvent) {
     e.preventDefault()
+    if (!isPro && projects.length >= PLAN.freeProjectLimit) {
+      track('upgrade_prompt', { feature: 'projects' })
+      onUpgrade()
+      return
+    }
     const fallback = `Proyecto ${projects.length + 1}`
     const projectName = name.trim() || fallback
     onSave(projectName)
@@ -39,6 +47,19 @@ export function ProjectsPanel({ projects, onSave, onOpen, onDelete }: Props) {
         <p className="form-hint">
           Guarda una copia de los tableros, piezas y ajustes actuales. El proyecto activo se sigue guardando solo.
         </p>
+        {!isPro && (
+          <p className={`form-hint form-hint--plan${projects.length >= PLAN.freeProjectLimit ? ' form-hint--limit' : ''}`}>
+            Plan Free: {projects.length} de {PLAN.freeProjectLimit} proyectos guardados.
+            {projects.length >= PLAN.freeProjectLimit && (
+              <>
+                {' '}
+                <button type="button" className="plan-link" onClick={onUpgrade}>
+                  Pasa a Pro para guardar más
+                </button>
+              </>
+            )}
+          </p>
+        )}
         {saved && <p className="form-ok">«{saved}» guardado.</p>}
       </form>
 

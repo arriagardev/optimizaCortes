@@ -5,13 +5,21 @@ import { LEGAL_INFO } from './legalInfo'
 
 type OpenDialog = 'privacy' | 'terms' | null
 
-export function AppFooter() {
+interface Props {
+  isPro: boolean
+  onOpenPricing: () => void
+}
+
+export function AppFooter({ isPro, onOpenPricing }: Props) {
   const [openDialog, setOpenDialog] = useState<OpenDialog>(null)
 
   return (
     <footer className="app-footer">
       <span>© {new Date().getFullYear()} {LEGAL_INFO.product}</span>
       <nav className="app-footer__links" aria-label="Información legal">
+        <button type="button" className="app-footer__plan" onClick={onOpenPricing}>
+          {isPro ? 'Pro ✓' : 'Planes'}
+        </button>
         <button type="button" onClick={() => setOpenDialog('privacy')}>
           Privacidad
         </button>

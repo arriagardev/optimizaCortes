@@ -62,10 +62,11 @@
     </script>
 
     <!--
-      Analítica (opcional). Crea una cuenta en Cloudflare Web Analytics o Umami
-      y pega aquí el script antes de lanzar. La app ya emite eventos con
-      src/utils/analytics.ts.
+      Analítica (opcional). Define VITE_CF_ANALYTICS_TOKEN al compilar para
+      inyectar Cloudflare Web Analytics, o pega aquí el script de Plausible/Umami.
+      La app ya emite eventos con src/utils/analytics.ts.
     -->
+    %ANALYTICS%
   </head>
   <body>
     <div id="root"></div>

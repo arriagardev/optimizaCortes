@@ -24,6 +24,11 @@ export function PrivacyContent() {
           del mensaje para responder y dar soporte.
         </li>
         <li>
+          <strong>Compra y licencia:</strong> si compras el plan Pro, el pago lo procesa Gumroad como
+          vendedor registrado. Recibimos tu correo y el estado de la compra para darte soporte y validar la
+          licencia. La clave de licencia se guarda únicamente en tu navegador.
+        </li>
+        <li>
           <strong>Uso del sitio:</strong> si la analítica está activa, se registran eventos agregados (por
           ejemplo, «optimizar» o «exportar PDF»), tipo de dispositivo y país aproximado. No usamos esos datos
           para identificarte.
@@ -39,16 +44,18 @@ export function PrivacyContent() {
 
       <h3>Transferencias y encargados</h3>
       <p>
-        El sitio se aloja en proveedores de hosting estático (por ejemplo, Cloudflare Pages o GitHub Pages) y,
-        si se activa, en un proveedor de analítica respetuosa de la privacidad. No vendemos ni rentamos tus
-        datos. Solo los compartimos cuando la ley lo exige.
+        El sitio se aloja en proveedores de hosting estático (por ejemplo, Cloudflare Pages o GitHub Pages).
+        Los pagos los procesa Gumroad, que actúa como vendedor registrado y aplica su propio aviso de
+        privacidad. Si se activa, la analítica se contrata con un proveedor respetuoso de la privacidad. No
+        vendemos ni rentamos tus datos. Solo los compartimos cuando la ley lo exige.
       </p>
 
       <h3>Conservación</h3>
       <p>
         Los proyectos permanecen en tu navegador hasta que borres los datos del sitio o uses la opción de
-        eliminar. Los correos de soporte se conservan el tiempo necesario para atender la solicitud. Los
-        eventos de analítica se conservan según la configuración del proveedor.
+        eliminar. Los correos de soporte se conservan el tiempo necesario para atender la solicitud. Los datos
+        de compra se conservan durante los plazos fiscales y legales aplicables. Los eventos de analítica se
+        conservan según la configuración del proveedor.
       </p>
 
       <h3>Tus derechos</h3>
@@ -95,9 +102,15 @@ export function TermsContent() {
 
       <h3>Planes y pagos</h3>
       <p>
-        La versión gratuita se ofrece con las limitaciones publicadas en la aplicación. Los planes de pago,
-        cuando estén disponibles, se cobrarán a través de la pasarela indicada en la página de precios. Los
-        precios, impuestos y condiciones de renovación se mostrarán antes de confirmar la compra.
+        La versión gratuita se ofrece con las limitaciones publicadas en la aplicación (hasta 3 proyectos
+        guardados y PDF con marca de agua). El plan Pro cuesta <strong>$299 MXN en un solo pago</strong> e
+        incluye proyectos ilimitados, PDF sin marca de agua y exportación CSV, salvo que la página de precios
+        indique otra cosa. El cobro lo procesa Gumroad; antes de confirmar la compra se muestran el precio,
+        los impuestos y las condiciones aplicables.
+      </p>
+      <p>
+        La licencia es personal y se activa con una clave en el navegador. Puedes reactivarla en otro equipo.
+        No compartas tu clave públicamente.
       </p>
 
       <h3>Propiedad intelectual</h3>

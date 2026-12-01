@@ -1363,3 +1363,201 @@ body {
   .welcome__lead { font-size: 0.86rem; }
   .app-footer { justify-content: center; }
 }
+
+/* ── Planes y licencia Pro ── */
+.pricing-dialog { width: min(860px, 94vw); }
+
+.pricing-intro {
+  margin-bottom: 12px;
+  color: #4b5563;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid #e4e7ec;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.plan-card--pro {
+  background: linear-gradient(180deg, #f7f9ff 0%, #fff 65%);
+  border-color: #c3d3fc;
+}
+
+.plan-card--current { box-shadow: inset 0 0 0 2px #1a56db; }
+
+.plan-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.plan-card h3 { font-size: 1rem; color: #10233f; }
+
+.plan-tag {
+  padding: 3px 8px;
+  background: #eef3fd;
+  border-radius: 999px;
+  color: #1a56db;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.plan-tag--pro { background: #1a56db; color: #fff; }
+
+.plan-price {
+  margin: 6px 0 10px;
+  color: #10233f;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.plan-price small {
+  color: #6b7280;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.plan-card ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-card li {
+  position: relative;
+  padding-left: 18px;
+  color: #4b5563;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.plan-card li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: #15803d;
+  font-weight: 700;
+}
+
+.plan-card--pro li::before { color: #1a56db; }
+
+.plan-buy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.plan-buy__button {
+  display: block;
+  padding: 10px;
+  background: #1a56db;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.plan-buy__button:hover:not(:disabled) { background: #1648c0; color: #fff; }
+.plan-buy__button:disabled { background: #9db3e0; cursor: not-allowed; }
+
+.plan-buy__hint { margin: 0; color: #8a919e; font-size: 0.68rem; }
+
+.license-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px dashed #dde1e7;
+}
+
+.license-form label { color: #444; font-size: 0.72rem; font-weight: 600; }
+
+.license-form__row { display: flex; gap: 6px; }
+
+.license-form__row input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid #dde1e7;
+  border-radius: 5px;
+  font-size: 0.78rem;
+}
+
+.license-form__row button {
+  padding: 7px 12px;
+  background: #e8f0fe;
+  color: #1a56db;
+  border: 1px solid #c3d3fc;
+  border-radius: 5px;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.license-form__row button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.plan-activated {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: auto;
+  padding: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+}
+.plan-activated strong { color: #15803d; font-size: 0.8rem; }
+.plan-activated span { color: #4b5563; font-size: 0.72rem; word-break: break-all; }
+
+.plan-link {
+  align-self: flex-start;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #1a56db;
+  font-size: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pricing-footnote {
+  margin-top: 14px;
+  color: #8a919e;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.summary-plan-hint { margin: -2px 0 6px; color: #8a919e; font-size: 0.7rem; }
+
+.app-footer .app-footer__plan { color: #1a56db; font-weight: 700; }
+
+.form-hint--plan { color: #6b7280; }
+.form-hint--limit { color: #b45309; }
+
+@media (max-width: 700px) {
+  .plan-grid { grid-template-columns: 1fr; }
+}

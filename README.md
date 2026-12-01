@@ -161,6 +161,8 @@ src/
 │   └── options.ts          # Opciones de corte compartidas (kerf X/Y, orden)
 ├── components/
 │   ├── EdgeSelector.tsx    # Selector visual de cantos
+│   ├── Billing/
+│   │   └── PricingDialog.tsx # Planes Free/Pro y activación de licencia
 │   ├── Canvas/
 │   │   ├── CutCanvas.tsx   # Renderizado del layout y pantalla de bienvenida
 │   │   ├── CutSequence.tsx # Lista de cortes para el taller
@@ -179,7 +181,8 @@ src/
 │       ├── SettingsPanel.tsx # Configuración (kerf, unidad, algoritmo, costos)
 │       └── Sidebar.tsx     # Contenedor del panel lateral
 ├── store/
-│   └── cutStore.ts         # Estado global, proyectos guardados y migraciones
+│   ├── cutStore.ts         # Estado global, proyectos guardados y migraciones
+│   └── useLicense.ts       # Hook de licencia Pro sincronizado entre pestañas
 ├── utils/
 │   ├── active.ts           # Normalización y filtro de tableros/piezas habilitados
 │   ├── analytics.ts        # Eventos para Plausible/Umami (no-op sin script)
@@ -190,12 +193,19 @@ src/
 │   ├── exportLayout.ts     # Exportación del layout a PNG y SVG
 │   ├── freeRects.ts        # Detección de retazos aprovechables
 │   ├── freeRects.test.ts   # Tests de retazos
-│   ├── generatePdf.ts      # Reporte PDF
+│   ├── generatePdf.ts      # Reporte PDF (con marca de agua opcional)
 │   ├── grain.ts            # Dirección de veta y rotaciones permitidas
+│   ├── license.ts          # Almacenamiento y verificación de la licencia Pro
+│   ├── license.test.ts     # Tests de licencia
 │   ├── pieceColor.ts       # Color consistente por dimensión
 │   └── units.ts            # Conversión de unidades, m², metros y dinero
+├── config/
+│   └── plan.ts             # Precio, límites y beneficios de Free y Pro
 └── types/
     └── index.ts            # Board, Piece, PieceEdges, PlacedPiece, CutResult, CutSolution, AppSettings
+functions/
+└── api/
+    └── license.js          # Pages Function: verifica licencias contra Gumroad
 public/
 ├── favicon.svg
 ├── apple-touch-icon.png
@@ -279,9 +289,10 @@ Objetivo: evolucionar de una herramienta personal a un producto que se pueda pub
 
 #### 3. Cuenta, nube y cobro
 
+- [x] Planes **Free / Pro** con límites claros (3 proyectos, export sin marca de agua, CSV).
+- [x] Licencia Pro de pago único verificada con Gumroad y una Pages Function.
 - [ ] Backend ligero (Supabase o Firebase) para login y proyectos sincronizados.
-- [ ] Planes **Free / Pro** con límites claros (nº de piezas, proyectos, export sin marca de agua).
-- [ ] Pasarela de pago (Stripe, Mercado Pago o Paddle) y suscripciones.
+- [ ] Pasarela de pago para suscripciones (Stripe o Mercado Pago).
 - [ ] Compartir proyecto por enlace y colaboración básica.
 - [ ] PWA instalable con funcionamiento offline.
 - [ ] Analítica respetuosa de la privacidad (Plausible / Umami).
@@ -311,25 +322,47 @@ La URL es `https://arriagardev.github.io/optimizaCortes/`. GitHub Pages sirve pa
 1. Crea un proyecto en Cloudflare Pages conectado a este repositorio.
 2. Build command: `npm run build` · Output directory: `dist` · Node 20 o superior.
 3. Define la variable `VITE_SITE_URL=https://tudominio.com` (sin `VITE_BASE`: la base queda en `/`).
-4. Agrega el dominio personalizado y apunta el DNS a Pages. El SSL se emite solo.
-5. Cuando el dominio esté verificado, desactiva el workflow de GitHub Pages o consérvalo como demo.
+4. Define `VITE_GUMROAD_URL` con la URL del producto en Gumroad y `GUMROAD_PRODUCT_ID` con su ID.
+5. Agrega el dominio personalizado y apunta el DNS a Pages. El SSL se emite solo.
+6. Cuando el dominio esté verificado, desactiva el workflow de GitHub Pages o consérvalo como demo.
 
-Variables de entorno del build:
+Variables de entorno:
 
-| Variable | Uso | Ejemplo |
-| --- | --- | --- |
-| `VITE_BASE` | Subruta donde se sirve la app. Solo para GitHub Pages. | `/optimizaCortes/` |
-| `VITE_SITE_URL` | URL absoluta para canonical, Open Graph, `robots.txt` y `sitemap.xml`. | `https://optimizacortes.com` |
+| Variable | Dónde | Uso | Ejemplo |
+| --- | --- | --- | --- |
+| `VITE_BASE` | Build | Subruta donde se sirve la app. Solo para GitHub Pages. | `/optimizaCortes/` |
+| `VITE_SITE_URL` | Build | URL absoluta para canonical, Open Graph, `robots.txt` y `sitemap.xml`. | `https://optimizacortes.com` |
+| `VITE_GUMROAD_URL` | Build | Enlace de compra del producto Pro. Sin ella, el botón queda deshabilitado. | `https://taller.gumroad.com/l/optimizacortes` |
+| `VITE_CF_ANALYTICS_TOKEN` | Build | Token de Cloudflare Web Analytics; inyecta el beacon en el HTML. | `abc123…` |
+| `GUMROAD_PRODUCT_ID` | Runtime (Pages Function) | ID del producto para verificar licencias. Nunca se expone al cliente. | `abcDEF123…` |
 
 `scripts/generate-seo.mjs` se ejecuta en `postbuild` y escribe `robots.txt` y `sitemap.xml` en `dist`. Sin `VITE_SITE_URL` publica `robots.txt` sin sitemap.
+
+### Planes y licencias
+
+- **Free**: optimización ilimitada, PNG/SVG, 3 proyectos guardados y PDF con marca de agua.
+- **Pro ($299 MXN, pago único)**: proyectos ilimitados, PDF sin marca de agua, CSV y actualizaciones.
+- La compra se hace en Gumroad y la clave se activa desde el diálogo **Planes** del pie de página.
+- `functions/api/license.js` verifica la clave contra Gumroad. Solo funciona en Cloudflare Pages (GitHub Pages no ejecuta Functions).
+- El estado Pro se guarda en `localStorage`; se puede reactivar en otro equipo con la misma clave.
+
+Para crear el producto:
+
+1. En Gumroad, crea un producto de tipo *digital* con precio único de $299 MXN.
+2. Activa la generación de *license keys* en la configuración del producto.
+3. Copia el ID del producto (Share → Advanced) en `GUMROAD_PRODUCT_ID` y la URL pública en `VITE_GUMROAD_URL`.
+4. Haz una compra de prueba y verifica que el diálogo de planes active Pro y que el PDF salga sin marca de agua.
 
 ### Antes de lanzar
 
 - Comprar dominio y configurarlo en Cloudflare Pages.
 - Reemplazar el responsable y el correo en `src/components/Legal/legalInfo.ts`.
-- Activar analítica (Cloudflare Web Analytics, Plausible o Umami) pegando el script en `index.html`; los eventos ya se emiten desde `src/utils/analytics.ts`.
-- Definir precios y conectar la pasarela de pago.
+- Crear el producto en Gumroad y definir `VITE_GUMROAD_URL` y `GUMROAD_PRODUCT_ID`.
+- Activar Cloudflare Web Analytics en el proyecto de Pages o definir `VITE_CF_ANALYTICS_TOKEN`.
+- Probar una compra real, la activación de la licencia y un reembolso.
 - Medir Lighthouse en móvil y escritorio.
+
+> Cloudflare Web Analytics mide visitas, no eventos personalizados. Los eventos de `src/utils/analytics.ts` se envían si además conectas Plausible o Umami.
 
 El detalle completo de hosting, cobros, legal y lanzamiento está en [docs/comercializacion.md](docs/comercializacion.md).
 

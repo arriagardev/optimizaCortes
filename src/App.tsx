@@ -4,14 +4,25 @@ import { Sidebar } from './components/Sidebar/Sidebar'
 import { CutCanvas } from './components/Canvas/CutCanvas'
 import { SummaryPanel } from './components/Canvas/SummaryPanel'
 import { AppFooter } from './components/Legal/AppFooter'
+import { PricingDialog } from './components/Billing/PricingDialog'
+import { useLicense } from './store/useLicense'
 import { exportProject, importProject } from './utils/projectFile'
 import { exportPiecesCsv, importPiecesCsv } from './utils/csvFile'
+import { track } from './utils/analytics'
 import './App.css'
 
 export default function App() {
   const store = useCutStore()
+  const license = useLicense()
   const { undo, redo } = store
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [pricingOpen, setPricingOpen] = useState(false)
+
+  function openPricing(feature?: string) {
+    if (feature) track('upgrade_prompt', { feature })
+    else track('view_pricing')
+    setPricingOpen(true)
+  }
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -41,6 +52,10 @@ export default function App() {
   }
 
   function handleExportCsv() {
+    if (!license.isPro) {
+      openPricing('csv')
+      return
+    }
     exportPiecesCsv(store.pieces)
   }
 
@@ -83,6 +98,8 @@ export default function App() {
         onExportCsv={handleExportCsv}
         onImportCsvFile={handleImportCsvFile}
         onClose={() => setSidebarOpen(false)}
+        isPro={license.isPro}
+        onUpgrade={() => openPricing('sidebar')}
       />
 
       <main className="main-area">
@@ -100,10 +117,23 @@ export default function App() {
             pieces={store.pieces}
             settings={store.settings}
             onAddBoards={store.addBoards}
+            isPro={license.isPro}
+            onUpgrade={() => openPricing('pdf')}
           />
         )}
         <CutCanvas results={store.solution?.results ?? []} unit={store.settings.unit} onStart={() => setSidebarOpen(true)} />
-        <AppFooter />
+        <AppFooter isPro={license.isPro} onOpenPricing={() => openPricing()} />
+
+        <PricingDialog
+          open={pricingOpen}
+          onClose={() => setPricingOpen(false)}
+          isPro={license.isPro}
+          licenseEmail={license.license?.email}
+          activating={license.activating}
+          onActivate={license.activate}
+          onDeactivate={license.deactivate}
+          errorMessage={license.errorMessage}
+        />
       </main>
     </div>
   )

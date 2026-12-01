@@ -37,6 +37,8 @@ interface Props {
   onExportCsv: () => void
   onImportCsvFile: (file: File) => void
   onClose: () => void
+  isPro: boolean
+  onUpgrade: () => void
 }
 
 type Tab = 'boards' | 'pieces' | 'settings' | 'projects'
@@ -49,6 +51,7 @@ export function Sidebar({
   onSaveProject, onOpenProject, onDeleteProject,
   onSolutionReady,
   onExport, onImportFile, onExportCsv, onImportCsvFile, onClose,
+  isPro, onUpgrade,
 }: Props) {
   const [tab, setTab] = useState<Tab>('boards')
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -95,6 +98,10 @@ export function Sidebar({
   }
 
   function handleCsvClick() {
+    if (!isPro) {
+      onUpgrade()
+      return
+    }
     csvInputRef.current?.click()
   }
 
@@ -158,6 +165,8 @@ export function Sidebar({
             onSave={onSaveProject}
             onOpen={onOpenProject}
             onDelete={onDeleteProject}
+            isPro={isPro}
+            onUpgrade={onUpgrade}
           />
         )}
       </div>
@@ -185,10 +194,10 @@ export function Sidebar({
           <button className="btn-project" onClick={handleImportClick} title="Importar proyecto JSON">
             Imp. JSON
           </button>
-          <button className="btn-project" onClick={onExportCsv} title="Exportar piezas CSV">
+          <button className="btn-project" onClick={onExportCsv} title="Exportar piezas CSV (Pro)">
             Exp. CSV
           </button>
-          <button className="btn-project" onClick={handleCsvClick} title="Importar piezas CSV">
+          <button className="btn-project" onClick={handleCsvClick} title="Importar piezas CSV (Pro)">
             Imp. CSV
           </button>
           <input

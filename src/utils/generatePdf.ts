@@ -24,6 +24,7 @@ export function generatePdf(
   pieces: Piece[],
   solution: CutSolution,
   settings: AppSettings,
+  options: { watermark?: boolean } = {},
 ): void {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   const unit = settings.unit
@@ -467,6 +468,17 @@ export function generatePdf(
     doc.line(M, PAGE_H - 10, PAGE_W - M, PAGE_H - 10)
     doc.text('OptimizaCortes', M, PAGE_H - 5)
     doc.text(`Página ${p} de ${totalPages}`, PAGE_W - M, PAGE_H - 5, { align: 'right' })
+
+    // El plan Free exporta el reporte con una marca de agua discreta.
+    if (options.watermark) {
+      font(24)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(232)
+      doc.text('OptimizaCortes · versión gratuita', PAGE_W / 2, PAGE_H / 2, {
+        align: 'center',
+        angle: 35,
+      })
+    }
   }
 
   const date = new Date().toISOString().slice(0, 10)

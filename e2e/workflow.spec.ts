@@ -4,7 +4,7 @@ test('full user workflow: add board, add piece, optimize and view summary', asyn
   await page.goto('/')
 
   // Verify app title
-  await expect(page.locator('h2', { hasText: 'OptimizaCortes' })).toBeVisible()
+  await expect(page.locator('.sidebar-header h2')).toBeVisible()
 
   // Go to pieces tab
   await page.click('button:has-text("Piezas")')
@@ -24,6 +24,13 @@ test('full user workflow: add board, add piece, optimize and view summary', asyn
   // Verify summary panel appears with efficiency
   await expect(page.locator('.summary-panel')).toBeVisible()
   await expect(page.locator('.stat-value', { hasText: '%' })).toBeVisible()
+
+  // Free plan PDF still downloads (with watermark)
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.click('button:has-text("Exportar PDF")'),
+  ])
+  expect(download.suggestedFilename()).toMatch(/\.pdf$/)
 })
 
 test('welcome screen, CTA and legal dialogs', async ({ page }) => {
@@ -42,5 +49,18 @@ test('welcome screen, CTA and legal dialogs', async ({ page }) => {
   await page.click('button:has-text("Términos")')
   await expect(page.locator('dialog[open] h2')).toHaveText('Términos y condiciones')
   await expect(page.locator('dialog[open]')).toContainText('estimaciones')
+})
+
+test('pricing dialog shows Free and Pro and handles license activation', async ({ page }) => {
+  await page.goto('/')
+
+  await page.click('button:has-text("Planes")')
+  await expect(page.locator('dialog[open] h2')).toHaveText('Planes de OptimizaCortes')
+  await expect(page.locator('dialog[open]')).toContainText('$299')
+  await expect(page.locator('dialog[open]')).toContainText('Proyectos guardados ilimitados')
+
+  await page.fill('#license-key', 'ABC-123')
+  await page.click('button:has-text("Activar")')
+  await expect(page.locator('dialog[open] [role="alert"]')).toBeVisible()
 })
 

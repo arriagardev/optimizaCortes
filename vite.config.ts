@@ -11,10 +11,15 @@ function seoPlugin(): Plugin {
     name: 'optimiza-seo',
     transformIndexHtml(html) {
       const siteUrl = (process.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '')
+      const analyticsToken = (process.env.VITE_CF_ANALYTICS_TOKEN || '').trim()
+      const analytics = analyticsToken
+        ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${analyticsToken}"}'></script>`
+        : ''
+      const withAnalytics = html.replace('%ANALYTICS%', analytics)
       if (!siteUrl) {
-        return html.replace(/\n\s*<!-- seo:absolute:start -->[\s\S]*?<!-- seo:absolute:end -->/g, '')
+        return withAnalytics.replace(/\n\s*<!-- seo:absolute:start -->[\s\S]*?<!-- seo:absolute:end -->/g, '')
       }
-      return html.replaceAll('%SITE_URL%', siteUrl)
+      return withAnalytics.replaceAll('%SITE_URL%', siteUrl)
     },
   }
 }

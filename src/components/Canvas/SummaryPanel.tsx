@@ -21,9 +21,11 @@ interface Props {
   pieces: Piece[]
   settings: AppSettings
   onAddBoards: (boards: Omit<Board, 'id'>[]) => void
+  isPro: boolean
+  onUpgrade: () => void
 }
 
-export function SummaryPanel({ solution, boards, pieces, settings, onAddBoards }: Props) {
+export function SummaryPanel({ solution, boards, pieces, settings, onAddBoards, isPro, onUpgrade }: Props) {
   const [offcutsSaved, setOffcutsSaved] = useState(false)
   const unit = settings.unit
   const placed = solution.results.flatMap(r => r.placedPieces)
@@ -71,8 +73,8 @@ export function SummaryPanel({ solution, boards, pieces, settings, onAddBoards }
   const offcutUnits = offcuts.reduce((sum, board) => sum + board.quantity, 0)
 
   function handleExportPdf() {
-    track('export_pdf', { boards: solution.results.length })
-    generatePdf(boards, pieces, solution, settings)
+    track('export_pdf', { boards: solution.results.length, pro: isPro })
+    generatePdf(boards, pieces, solution, settings, { watermark: !isPro })
   }
 
   function handleExportPng() {
@@ -113,6 +115,14 @@ export function SummaryPanel({ solution, boards, pieces, settings, onAddBoards }
           </button>
         </div>
       </div>
+      {!isPro && (
+        <p className="summary-plan-hint">
+          El PDF del plan Free lleva una marca de agua.{' '}
+          <button type="button" className="plan-link" onClick={onUpgrade}>
+            Quítala con Pro
+          </button>
+        </p>
+      )}
       <div className="summary-stats">
         <div className="stat">
           <span className="stat-value">{solution.results.length}</span>

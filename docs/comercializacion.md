@@ -22,26 +22,29 @@ Plan de trabajo para publicar el sitio con dominio propio y convertirlo en un pr
 ### Lo que ya está listo en el repositorio
 
 - **Fase 1 técnica**: base configurable, metadatos SEO, imagen social, `robots.txt`, `sitemap.xml`, pantalla de bienvenida con propuesta de valor y páginas legales.
-- **Eventos de conversión**: optimizar, exportar PDF/PNG/SVG, guardar/abrir/eliminar proyecto y agregar retazos. Se envían a Plausible o Umami cuando se pega su script en `index.html`; sin script no hacen nada.
+- **Modelo freemium**: diálogo de planes, límite de 3 proyectos en Free, PDF con marca de agua, CSV reservado a Pro y activación de licencia con Gumroad.
+- **Eventos de conversión**: optimizar, exportar PDF/PNG/SVG, guardar/abrir/eliminar proyecto, retazos y pasos del embudo de pago. Se envían a Plausible o Umami cuando se pega su script en `index.html`; sin script no hacen nada.
 - **Datos legales centralizados** en `src/components/Legal/legalInfo.ts` para cambiar responsable y correo en un solo lugar.
 
 ### Lo que falta y depende de tus cuentas o decisiones
 
 - Comprar el dominio y crear el proyecto en Cloudflare Pages.
-- Definir el modelo de cobro y los precios.
+- Crear el producto en Gumroad y configurar `GUMROAD_PRODUCT_ID` y `VITE_GUMROAD_URL`.
 - Conectar la analítica (token de Cloudflare Web Analytics, Plausible o Umami).
 - Revisar los textos legales con un abogado y poner el responsable/correo reales.
-- Conectar la pasarela de pago y aplicar los límites del plan Free.
+- Probar una compra real y su reembolso.
 
 Consecuencias importantes:
 
 - **No hay cuentas ni sincronización.** Si el usuario borra datos del navegador, pierde el proyecto.
-- **No se puede cobrar ni limitar el uso** de forma confiable solo con el frontend.
+- **El cobro usa una licencia verificada en servidor** (Pages Function → Gumroad), pero el bloqueo de funciones corre en el cliente y es reversible. Es un límite de producto, no una barrera de seguridad.
 - **GitHub Pages no está pensado para SaaS comercial.** Su política de uso dice que no debe usarse como hosting gratuito para un negocio, tienda o SaaS. Sirve para demo, portafolio y página de marketing; para el producto conviene otro hosting.
 
 ---
 
 ## 2. Decisión clave: qué vas a vender
+
+> **Decisión tomada:** freemium con **licencia Pro de pago único a $299 MXN**, cobrada con **Gumroad**. La app sigue siendo estática y la licencia se verifica con una función de Cloudflare Pages. La suscripción queda para una fase posterior, cuando haya cuentas y backend.
 
 Antes de elegir hosting hay que elegir el modelo. Las opciones realistas:
 
@@ -79,6 +82,15 @@ No se cobra al usuario; se monetiza con anuncios, afiliados de ferreterías o pa
 
 **Recomendación:** empezar por **B** (lanzar y validar que la gente paga) y migrar a **A** cuando haya tracción. La arquitectura actual permite hacer B sin tocar casi nada; A se construye encima después.
 
+### Modelo elegido en detalle
+
+| Plan | Precio | Incluye |
+| --- | --- | --- |
+| Free | $0 | Optimización ilimitada, layouts PNG/SVG, hasta 3 proyectos guardados, PDF con marca de agua |
+| Pro | $299 MXN pago único | Proyectos ilimitados, PDF sin marca de agua, importar/exportar CSV y actualizaciones |
+
+La licencia se guarda en `localStorage` y se puede reactivar en otro equipo con la misma clave. Como es una app 100 % frontend, el bloqueo es de producto, no de seguridad: alguien con conocimientos podría saltarlo. Para el tamaño del nicho es un riesgo aceptable; si el volumen crece, se migra a cuentas y límites en servidor.
+
 ---
 
 ## 3. Alternativas de hosting
@@ -103,7 +115,7 @@ Notas:
 
 ```
 Fase 1 (hoy)      Cloudflare Pages  →  React estático + dominio propio
-Fase 2 (validar)  Cloudflare Pages  →  + licencias (Paddle/Lemon Squeezy)
+Fase 2 (validar)  Cloudflare Pages  →  + licencias Gumroad (Pages Function)
 Fase 3 (escalar)  Cloudflare Pages  →  + Supabase (auth, proyectos) + Stripe
 Fase 4 (opcional) Worker/API propia para cálculos pesados o reportes
 ```
@@ -153,23 +165,23 @@ Fase 4 (opcional) Worker/API propia para cálculos pesados o reportes
 8. **Páginas legales mínimas:** aviso de privacidad, términos y condiciones, y contacto. En México son exigibles si recolectas datos (aunque sea un correo).
 9. **Verificar en móvil real** y con Lighthouse (rendimiento, accesibilidad, SEO).
 
-### Fase 2 — Cobrar sin backend (1–2 semanas)
+### Fase 2 — Cobrar sin backend (implementado, falta publicar)
 
 Objetivo: validar disposición de pago con el mínimo esfuerzo.
 
-1. **Definir límites del plan Free**, por ejemplo:
-   - 1 proyecto guardado.
-   - Hasta 30 piezas o 3 tableros.
-   - PDF con marca de agua y sin plan de corte secuencial.
-2. **Implementar el bloqueo en la UI** (límites y marca de agua). No es seguridad, es producto.
-3. **Elegir pasarela:**
-   - **Paddle o Lemon Squeezy:** actuar como *merchant of record*, se encargan de impuestos y facturación internacional. Comisión típica ~5 % + $0.50 USD por transacción.
-   - **Stripe México:** ~3.6 % + $3 MXN por tarjeta nacional, +0.5 % internacional. Más barato, pero tú gestionas impuestos y facturación.
-   - **Mercado Pago:** útil para clientes sin tarjeta internacional y pagos en efectivo/OXXO.
-4. **Crear el producto** (licencia o suscripción), la página de precios y el flujo de compra.
-5. **Implementar activación por clave de licencia** (si es pago único): validar contra la API de la pasarela al ingresar la clave y guardar el estado en `localStorage`.
+1. **Límites del plan Free** (ya aplicados en la UI):
+   - 3 proyectos guardados.
+   - PDF con marca de agua.
+   - Importar/exportar CSV reservado a Pro.
+   - La optimización y los layouts PNG/SVG siguen siendo gratuitos para que la demo sea útil.
+2. **Bloqueo en la UI** (ya implementado): diálogo de planes, aviso al llegar al límite y activación de licencia en `src/components/Billing/PricingDialog.tsx`.
+3. **Pasarela: Gumroad.** Se eligió por su alta rápida, sin costo mensual y con claves de licencia integradas. Comisión aproximada: 10 % + procesamiento por transacción.
+4. **Producto en Gumroad:** crear el producto como pago único de $299 MXN y activar la generación de *license keys*.
+5. **Verificación de la licencia:** la función `functions/api/license.js` de Cloudflare Pages recibe la clave, consulta la API de Gumroad y devuelve si es válida. La variable `GUMROAD_PRODUCT_ID` se configura en Cloudflare, nunca en el cliente.
 6. **Probar el flujo completo** con una compra real de bajo monto y reembolso.
 7. **Publicar precio de lanzamiento** y un cupón para los primeros usuarios.
+
+> En GitHub Pages no existen las Pages Functions, así que la activación muestra un aviso de que estará disponible en el dominio final. La compra y la activación se prueban en Cloudflare Pages.
 
 ### Fase 3 — Cuentas y sincronización (4–8 semanas)
 
@@ -206,23 +218,25 @@ Objetivo: validar disposición de pago con el mínimo esfuerzo.
 | Supabase | $0 – $25 USD/mes |
 | Analítica | $0 – $9 USD/mes |
 | Correo transaccional (Resend/Postmark) | $0 – $20 USD/mes |
-| Pasarela | 3.6 % + $3 MXN (Stripe MX) o ~5 % + $0.50 USD (Paddle/Lemon Squeezy) |
+| Pasarela | Gumroad: ~10 % + procesamiento por transacción |
 | Publicidad inicial | $0 – $300 USD/mes |
 | Constitución de empresa / RFC | Variable; puedes iniciar como persona física con actividad empresarial |
 
-Costo mínimo realista para lanzar y operar: **~$15–40 USD/mes** sin publicidad.
+Costo mínimo realista para lanzar y operar: **~$15–40 USD/mes** sin publicidad (dominio + correo + analítica opcional).
 
 ---
 
-## 6. Precios sugeridos (punto de partida)
+## 6. Precios de lanzamiento
 
 | Plan | Precio | Incluye |
 | --- | --- | --- |
-| Free | $0 | 1 proyecto, hasta 30 piezas, PDF con marca de agua |
-| Pro | $99–149 MXN/mes o $990–1,490 MXN/año | Proyectos ilimitados, sin marca de agua, plan de corte, costos y ahorro |
-| Taller | $249–399 MXN/mes | 3–5 usuarios, catálogo de materiales, soporte prioritario |
+| Free | $0 | Optimización ilimitada, PNG/SVG, 3 proyectos guardados, PDF con marca de agua |
+| Pro | **$299 MXN pago único** | Proyectos ilimitados, PDF sin marca de agua, CSV, actualizaciones |
+| Taller / marca blanca | A convenir | Varios usuarios, catálogo de materiales, soporte prioritario (fase posterior) |
 
-Anual con 2 meses gratis suele mejorar la caja y reduce cancelaciones. Ajusta con base en lo que cobran MaxCut, CutList Plus y CutList Optimizer en tu mercado; no compitas por precio, compite por facilidad de uso en español y por el reporte para el taller.
+El precio de $299 MXN busca ser menor que el ahorro de un solo tablero de melamina y fácil de aprobar sin factura. Para los primeros usuarios conviene un cupón de lanzamiento (por ejemplo, 30 % durante las primeras dos semanas) y subir a $399–499 MXN cuando haya casos de éxito.
+
+No compitas por precio con MaxCut, CutList Plus o CutList Optimizer: compite por facilidad de uso en español, por el reporte para el taller y por el pago único sin suscripción.
 
 ---
 
@@ -244,9 +258,13 @@ Anual con 2 meses gratis suele mejorar la caja y reduce cancelaciones. Ajusta co
 - [ ] Dominio comprado y apuntando al hosting
 - [x] Base configurable (`VITE_BASE`) y build verificado
 - [ ] Landing con propuesta de valor, capturas y demo — pantalla de bienvenida lista; falta landing pública
-- [ ] Página de precios y preguntas frecuentes
+- [x] Diálogo de planes dentro de la app (Free vs Pro)
+- [ ] Página de precios pública y preguntas frecuentes
 - [ ] Analítica y eventos de conversión — eventos implementados; falta conectar proveedor
 - [x] Aviso de privacidad y términos (plantillas; revisar con abogado)
+- [x] Límites del plan Free y PDF con marca de agua
+- [x] Verificación de licencia con Gumroad (Pages Function)
+- [ ] Producto creado en Gumroad y variables configuradas en Cloudflare
 - [ ] Flujo de pago probado con compra real
 - [ ] Correo de soporte y de bienvenida
 - [ ] Lighthouse ≥ 90 en rendimiento y accesibilidad
