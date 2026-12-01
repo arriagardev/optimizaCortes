@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Playwright
+playwright-report/
+blob-report/
+test-results/
+
 # Claude Code local settings
 .claude/
 
