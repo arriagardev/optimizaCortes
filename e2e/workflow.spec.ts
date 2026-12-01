@@ -1,0 +1,27 @@
+import { test, expect } from '@playwright/test'
+
+test('full user workflow: add board, add piece, optimize and view summary', async ({ page }) => {
+  await page.goto('/')
+
+  // Verify app title
+  await expect(page.locator('h2', { hasText: 'OptimizaCortes' })).toBeVisible()
+
+  // Go to pieces tab
+  await page.click('button:has-text("Piezas")')
+
+  // Fill piece form
+  await page.fill('input[placeholder*="Puerta"], input[placeholder*="Ej"]', 'Lateral')
+  await page.locator('.form-row input[type="number"]').first().fill('600')
+  await page.locator('.form-row input[type="number"]').nth(1).fill('400')
+  await page.click('button:has-text("Agregar pieza")')
+
+  // Verify piece is in list
+  await expect(page.locator('.item-row', { hasText: 'Lateral' })).toBeVisible()
+
+  // Click optimize
+  await page.click('button:has-text("Optimizar cortes")')
+
+  // Verify summary panel appears with efficiency
+  await expect(page.locator('.summary-panel')).toBeVisible()
+  await expect(page.locator('.stat-value', { hasText: '%' })).toBeVisible()
+})

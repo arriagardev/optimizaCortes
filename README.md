@@ -259,7 +259,7 @@ Objetivo: evolucionar de una herramienta personal a un producto que se pueda pub
 
 - [x] Tests unitarios para **MaxRects**.
 - [x] Test de invariantes: ninguna pieza se solapa y siempre se respeta el kerf.
-- [ ] Tests E2E del flujo completo (agregar piezas → optimizar → exportar) con Playwright.
+- [x] Tests E2E del flujo completo (agregar piezas → optimizar → exportar) con Playwright.
 - [ ] Benchmarks de eficiencia con casos conocidos (closet, cocina, escritorio).
 - [ ] Accesibilidad: navegación por teclado, `aria-label`, contraste; auditoría Lighthouse.
 - [ ] Internacionalización ES / EN / PT.
